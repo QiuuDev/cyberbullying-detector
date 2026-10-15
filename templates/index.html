@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard AI | Deteksi Bullying</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .loader {
+            border: 2px solid rgba(255,255,255,0.1);
+            border-left-color: #60a5fa;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Smooth Fade In Animation */
+        .fade-in-up {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center relative overflow-x-hidden selection:bg-blue-500/30">
+
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[120px]"></div>
+        <div class="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20"></div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-2xl px-4 py-12 flex-grow flex flex-col justify-center z-10">
+        
+        <!-- Header -->
+        <div class="text-center mb-12 space-y-4">
+            <div class="inline-flex items-center justify-center py-1.5 px-4 bg-slate-800/40 rounded-full border border-slate-700/50 backdrop-blur-md shadow-lg ring-1 ring-white/10">
+                <i data-lucide="shield-check" class="w-4 h-4 text-blue-400 mr-2"></i>
+                <span class="font-medium text-xs tracking-wider uppercase text-slate-300">CyberGuard AI v2.0</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight">
+                Deteksi <span class="gradient-text">Toxic Comment</span>
+            </h1>
+            <p class="text-slate-400 text-lg md:text-xl max-w-lg mx-auto leading-relaxed">
+                Jaga kesehatan mental di media sosial dengan mendeteksi indikasi bullying secara real-time.
+            </p>
+        </div>
+
+        <!-- Input Section -->
+        <div class="glass-panel rounded-3xl p-1.5 shadow-2xl transition-all duration-300 hover:shadow-blue-900/10">
+            <div class="bg-slate-900/60 rounded-2xl p-6 md:p-8">
+                <label class="block text-sm font-semibold text-slate-400 mb-3 ml-1">ANALISIS TEKS</label>
+
+                <div class="relative group">
+                    <textarea
+                        id="inputText"
+                        rows="4"
+                        class="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-5 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all resize-none text-lg leading-relaxed shadow-inner"
+                        placeholder="Tempel kalimat atau komentar di sini... (cth: Kamu payah, gak guna)"></textarea>
+
+                    <div class="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl opacity-0 group-focus-within:opacity-20 transition duration-500 -z-10 blur"></div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-between items-center mt-6 gap-4">
+                    <div class="flex items-center space-x-2 text-xs text-slate-500 bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-800">
+                        <i data-lucide="zap" class="w-3 h-3 text-yellow-400 fill-yellow-400"></i>
+                        <span>Support Slang & Singkatan</span>
+                    </div>
+
+                    <button
+                        onclick="predictBullying()"
+                        id="btnPredict"
+                        class="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white px-8 py-3.5 rounded-xl font-bold transition-all shadow-lg shadow-blue-600/20 active:scale-95 flex items-center justify-center group">
+                        <span>Mulai Analisis</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="resultContainer" class="mt-8 min-h-[100px]">
+        </div>
+
+    </main>
+
+    <!-- Footer Static -->
+    <footer class="w-full py-8 text-center text-slate-600 text-sm border-t border-slate-800/50 bg-slate-950/30 backdrop-blur-sm mt-auto z-10">
+        <p class="flex items-center justify-center gap-1">
+            Dibuat dengan <i data-lucide="heart" class="w-3 h-3 text-red-500 fill-red-500"></i> oleh sukrii grup &copy; 2026
+        </p>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        async function predictBullying() {
+            const input = document.getElementById('inputText').value;
+            const btn = document.getElementById('btnPredict');
+            const resultContainer = document.getElementById('resultContainer');
+
+            // Validasi Input
+            if (!input.trim()) {
+                const textarea = document.getElementById('inputText');
+                textarea.classList.add('ring-2', 'ring-red-500', 'ring-offset-2', 'ring-offset-slate-900');
+                setTimeout(() => textarea.classList.remove('ring-2', 'ring-red-500', 'ring-offset-2', 'ring-offset-slate-900'), 500);
+                return;
+            }
+
+            // UI Loading State
+            btn.disabled = true;
+            btn.innerHTML = `<div class="loader mr-2"></div> Sedang Memproses...`;
+
+            resultContainer.style.opacity = '0.5';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: input })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    renderResult(data);
+                } else {
+                    alert("Error: " + (data.error || "Server error"));
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Gagal terhubung ke server. Pastikan 'python app.py' sudah jalan.");
+            } finally {
+                // Reset Button
+                btn.disabled = false;
+                btn.innerHTML = `<span>Mulai Analisis</span> <i data-lucide="arrow-right" class="w-5 h-5 ml-2"></i>`;
+                resultContainer.style.opacity = '1';
+                lucide.createIcons();
+            }
+        }
+
+        function renderResult(data) {
+            const container = document.getElementById('resultContainer');
+            const isBullying = data.is_bullying;
+            
+            // Config Tema
+            const theme = isBullying ? {
+                color: 'red',
+                bg: 'bg-red-500',
+                border: 'border-red-500',
+                text: 'text-red-400',
+                icon: 'alert-octagon',
+                title: 'Potensi Bullying Terdeteksi!',
+                desc: 'Sistem mendeteksi adanya penggunaan kata kasar, hinaan, atau sentimen negatif yang kuat.'
+            } : {
+                color: 'emerald',
+                bg: 'bg-emerald-500',
+                border: 'border-emerald-500',
+                text: 'text-emerald-400',
+                icon: 'shield-check',
+                title: 'Kalimat Aman & Positif',
+                desc: 'Tidak ditemukan indikasi bullying. Kalimat ini tergolong netral atau bersahabat.'
+            };
+
+            // HTML Result Card
+            const html = `
+                <div class="fade-in-up glass-panel rounded-3xl p-1 overflow-hidden border-t-4 ${theme.border}">
+                    <div class="bg-slate-900/80 rounded-2xl p-6 md:p-8 relative overflow-hidden">
+
+                        <!-- Glow Effect Background -->
+                        <div class="absolute top-0 right-0 w-64 h-64 ${theme.bg} opacity-[0.08] blur-[80px] rounded-full pointer-events-none -mr-16 -mt-16"></div>
+
+                        <div class="flex flex-col md:flex-row items-start md:items-center gap-6 relative z-10">
+
+                            <!-- Icon Big -->
+                            <div class="flex-shrink-0 p-4 rounded-2xl ${theme.bg} bg-opacity-10 ${theme.text} ring-1 ring-white/5 shadow-lg">
+                                <i data-lucide="${theme.icon}" class="w-10 h-10"></i>
+                            </div>
+
+                            <div class="flex-grow w-full">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-2xl font-bold text-white tracking-tight">${theme.title}</h3>
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">
+                                        ${data.confidence}% Confidence
+                                    </span>
+                                </div>
+
+                                <p class="text-slate-400 text-sm md:text-base leading-relaxed mb-6 border-b border-slate-800/50 pb-4">
+                                    ${theme.desc}
+                                </p>
+
+                                <!-- Stats / Detail -->
+                                <div class="grid grid-cols-1 gap-3">
+                                    <div class="bg-slate-950/50 rounded-lg p-3 border border-slate-800/50">
+                                        <p class="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-1">ANALYSIS RESULT</p>
+                                        <div class="flex items-center gap-2">
+                                            <div class="h-2 flex-grow bg-slate-800 rounded-full overflow-hidden">
+                                                <div class="h-full ${theme.bg} transition-all duration-1000 ease-out" style="width: ${data.confidence}%"></div>
+                                            </div>
+                                            <span class="${theme.text} text-xs font-mono font-bold">${data.confidence}%</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-slate-950/50 rounded-lg p-3 border border-slate-800/50">
+                                        <p class="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-1">PROCESSED TEXT</p>
+                                        <p class="text-slate-300 text-xs font-mono break-words">"${data.clean_text}"</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+            lucide.createIcons();
+
+            // Scroll smooth ke hasil
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>

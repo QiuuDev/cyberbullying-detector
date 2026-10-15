@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "CyberGuard - Anti Bullying",
+  "version": "1.1",
+  "description": "Deteksi bullying di sosial media menggunakan Flask AI.",
+  "permissions": [
+    "contextMenus",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
